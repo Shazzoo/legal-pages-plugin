@@ -35,7 +35,8 @@ final class LegalDocumentController
         $page = (new Page)->forceFill([
             'title' => $document->title,
             'template_key' => 'default',
-            'template_settings' => [],
+            // The document block shows its own title.
+            'template_settings' => ['show_page_title' => false],
             'content' => [[
                 'type' => 'legal-pages.document',
                 'data' => [

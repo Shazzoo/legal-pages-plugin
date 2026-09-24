@@ -2,6 +2,7 @@
 
 namespace Shazzoo\LegalPages;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Shazzoo\ContentStudioCore\Support\Routing\PluginRouteRegistry;
@@ -16,6 +17,10 @@ final class LegalPagesServiceProvider extends ServiceProvider
 
         $this->loadMigrationsFrom($basePath.'/database/migrations');
         $this->loadViewsFrom($basePath.'/resources/views', 'legal-pages');
+
+        // Core registers component namespaces under the install folder name
+        // (legal-pages-plugin); block types use the plugin slug.
+        Blade::componentNamespace('Shazzoo\\LegalPages\\View\\Components', 'legal-pages');
 
         // Each document lives at /{slug}. The core frontend router tries CMS
         // pages first, so a page with the same slug always wins.
