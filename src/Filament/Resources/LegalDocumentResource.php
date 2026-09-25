@@ -10,10 +10,13 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Unique;
+use Shazzoo\ContentStudioCore\Filament\Forms\LocaleFields;
 use Shazzoo\LegalPages\Filament\Resources\LegalDocumentResource\Pages;
 use Shazzoo\LegalPages\Models\LegalDocument;
 
@@ -41,6 +44,8 @@ final class LegalDocumentResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->schema([
+            LocaleFields::locale(),
+            LocaleFields::translationOf(LegalDocument::class),
             TextInput::make('title')
                 ->label('Titel')
                 ->required()
@@ -51,7 +56,7 @@ final class LegalDocumentResource extends Resource
                 ->required()
                 ->alphaDash()
                 ->maxLength(255)
-                ->unique(ignoreRecord: true),
+                ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('locale', $get('locale'))),
             DatePicker::make('last_updated_at')
                 ->label('Laatst bijgewerkt')
                 ->helperText('Staat boven de tekst op de pagina.'),
@@ -85,9 +90,13 @@ final class LegalDocumentResource extends Resource
             ->reorderable('sort_order')
             ->columns([
                 TextColumn::make('title')->label('Titel')->searchable(),
+                LocaleFields::column(),
                 TextColumn::make('slug')->label('URL')->prefix('/'),
                 TextColumn::make('last_updated_at')->label('Laatst bijgewerkt')->date(),
                 IconColumn::make('is_published')->label('Gepubliceerd')->boolean(),
+            ])
+            ->filters([
+                LocaleFields::filter(),
             ])
             ->actions([
                 EditAction::make(),

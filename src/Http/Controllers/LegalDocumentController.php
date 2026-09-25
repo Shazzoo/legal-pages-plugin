@@ -19,13 +19,27 @@ final class LegalDocumentController
     {
         $document = LegalDocument::query()
             ->published()
+            ->forLocale($locale ?? cms_runtime()['default_lang'] ?? app()->getLocale())
             ->where('slug', trim((string) $slug, '/'))
             ->firstOrFail();
+
+        // The same document in the other languages, for the language switch
+        // and the hreflang links.
+        $translations = $document->translations()
+            ->filter(fn (LegalDocument $translation): bool => $translation->is_published)
+            ->mapWithKeys(fn (LegalDocument $translation): array => [$translation->locale => $translation->url()])
+            ->all();
+
+        cms_translation_urls($translations);
 
         app(SeoApplier::class)->apply(new SeoMetadata(
             title: $document->seo_title ?: $document->title,
             description: $document->seo_description,
             canonical: $document->url(),
+            alternates: collect([$document->locale => $document->url(), ...$translations])
+                ->map(fn (string $url, string $locale): array => ['locale' => $locale, 'url' => $url])
+                ->values()
+                ->all(),
         ));
 
         $themeSlug = app(ThemeManager::class)->active()['slug'] ?? null;

@@ -25,7 +25,7 @@ final class LegalPagesServiceProvider extends ServiceProvider
         // Each document lives at /{slug}. The core frontend router tries CMS
         // pages first, so a page with the same slug always wins.
         if (Schema::hasTable((new LegalDocument)->getTable())) {
-            foreach (LegalDocument::query()->pluck('slug') as $slug) {
+            foreach (LegalDocument::query()->distinct()->pluck('slug') as $slug) {
                 $pluginRoutes->register($slug, LegalDocumentController::class);
             }
         }

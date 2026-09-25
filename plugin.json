@@ -13,8 +13,10 @@
       "model": "Shazzoo\\LegalPages\\Models\\LegalDocument",
       "order_by": "sort_order",
       "fields": [
+        { "name": "locale", "type": "text" },
+        { "name": "translation_key", "type": "text" },
         { "name": "title", "type": "text", "required": true },
-        { "name": "slug", "type": "text", "required": true, "unique": true },
+        { "name": "slug", "type": "text", "required": true },
         { "name": "body", "type": "textarea" },
         { "name": "last_updated_at", "type": "text" },
         { "name": "is_published", "type": "toggle", "default": false },
