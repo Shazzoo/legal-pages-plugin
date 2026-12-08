@@ -36,6 +36,12 @@ final class LegalDocumentController
             title: $document->seo_title ?: $document->title,
             description: $document->seo_description,
             canonical: $document->url(),
+            // A legal document has no image of its own, so sharing it shows
+            // the site's default share image.
+            openGraph: array_filter([
+                'url' => url($document->url()),
+                'image' => media_url(setting('seo_default_og_image_id')),
+            ]),
             alternates: collect([$document->locale => $document->url(), ...$translations])
                 ->map(fn (string $url, string $locale): array => ['locale' => $locale, 'url' => $url])
                 ->values()
