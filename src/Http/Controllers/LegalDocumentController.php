@@ -3,6 +3,7 @@
 namespace Shazzoo\LegalPages\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Shazzoo\ContentStudioCore\Models\Page;
 use Shazzoo\ContentStudioCore\Support\Seo\Dto\SeoMetadata;
 use Shazzoo\ContentStudioCore\Support\Seo\SeoApplier;
@@ -13,15 +14,20 @@ final class LegalDocumentController
 {
     /**
      * Called by the core frontend router for /{slug} when no CMS page has
-     * that slug.
+     * that slug. A document with a PDF sends visitors to the file.
      */
-    public function handle(?string $locale = null, ?string $slug = null): View
+    public function handle(?string $locale = null, ?string $slug = null): View|RedirectResponse
     {
         $document = LegalDocument::query()
             ->published()
             ->forLocale($locale ?? cms_runtime()['default_lang'] ?? app()->getLocale())
             ->where('slug', trim((string) $slug, '/'))
             ->firstOrFail();
+
+        // Temporary (302): a new version of the PDF gets a new file address.
+        if ($document->file) {
+            return redirect($document->file->url, 302);
+        }
 
         // The same document in the other languages, for the language switch
         // and the hreflang links.

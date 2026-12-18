@@ -18,6 +18,7 @@
         { "name": "title", "type": "text", "required": true },
         { "name": "slug", "type": "text", "required": true },
         { "name": "body", "type": "textarea" },
+        { "name": "file_id", "type": "media" },
         { "name": "last_updated_at", "type": "text" },
         { "name": "is_published", "type": "toggle", "default": false },
         { "name": "seo_title", "type": "text" },

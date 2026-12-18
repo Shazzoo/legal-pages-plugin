@@ -2,9 +2,11 @@
 
 namespace Shazzoo\LegalPages\Models;
 
+use FinnWiel\ShazzooMedia\Models\ShazzooMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Shazzoo\ContentStudioCore\Support\Localization\HasTranslations;
 use Shazzoo\LegalPages\Database\Factories\LegalDocumentFactory;
 
@@ -23,6 +25,7 @@ final class LegalDocument extends Model
         'title',
         'slug',
         'body',
+        'file_id',
         'last_updated_at',
         'is_published',
         'seo_title',
@@ -54,6 +57,17 @@ final class LegalDocument extends Model
     public function url(): string
     {
         return cms_route('page', ['locale' => $this->locale, 'slug' => $this->slug]);
+    }
+
+    /**
+     * An uploaded file (a PDF) that replaces the text: the document's address
+     * then sends visitors to the file.
+     *
+     * @return BelongsTo<ShazzooMedia, $this>
+     */
+    public function file(): BelongsTo
+    {
+        return $this->belongsTo(ShazzooMedia::class, 'file_id');
     }
 
     protected static function newFactory(): LegalDocumentFactory

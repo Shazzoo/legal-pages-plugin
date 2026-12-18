@@ -7,13 +7,14 @@ use Shazzoo\ContentStudioCore\Support\Sitemap\SitemapBuilder;
 use Shazzoo\LegalPages\Models\LegalDocument;
 
 /**
- * Every published legal document, with its translations as alternates.
+ * Every published legal document, with its translations as alternates. A
+ * document with a PDF only redirects to the file, so it stays out.
  */
 final class LegalPagesSitemapGenerator implements SitemapGeneratorInterface
 {
     public function generate(SitemapBuilder $sitemap): void
     {
-        $documents = LegalDocument::query()->published()->orderBy('sort_order')->get();
+        $documents = LegalDocument::query()->published()->whereNull('file_id')->orderBy('sort_order')->get();
 
         foreach ($documents as $document) {
             $alternates = $documents

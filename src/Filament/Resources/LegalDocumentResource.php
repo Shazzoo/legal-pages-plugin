@@ -2,6 +2,7 @@
 
 namespace Shazzoo\LegalPages\Filament\Resources;
 
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
@@ -15,6 +16,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use FinnWiel\ShazzooMedia\Components\Forms\ShazzooMediaPicker;
 use Illuminate\Validation\Rules\Unique;
 use Shazzoo\ContentStudioCore\Filament\Forms\LocaleFields;
 use Shazzoo\LegalPages\Filament\Resources\LegalDocumentResource\Pages;
@@ -64,6 +66,11 @@ final class LegalDocumentResource extends Resource
                 ->label('Gepubliceerd')
                 ->helperText('Uit = de pagina geeft een 404.')
                 ->inline(false),
+            ShazzooMediaPicker::make('file_id')
+                ->label('Pdf')
+                ->acceptedFileTypes(['application/pdf'])
+                ->helperText('Met een pdf gaat de pagina direct naar het bestand en wordt de tekst hieronder niet getoond. Een nieuwe versie: kies hier de nieuwe pdf.')
+                ->columnSpanFull(),
             RichEditor::make('body')
                 ->label('Tekst')
                 ->columnSpanFull(),
@@ -88,6 +95,11 @@ final class LegalDocumentResource extends Resource
         return $table
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
+            ->filtersTriggerAction(fn (Action $action): Action => $action->tooltip($action->getLabel()))
+            ->reorderRecordsTriggerAction(fn (Action $action, Table $table, bool $isReordering): Action => $action
+                ->label($isReordering ? __('Klaar') : $action->getLabel())
+                ->tooltip($isReordering ? __('Klaar') : $action->getLabel())
+                ->extraAttributes($table->isFilterable() ? ['style' => 'display: none'] : []))
             ->columns([
                 TextColumn::make('title')->label('Titel')->searchable(),
                 LocaleFields::column(),
